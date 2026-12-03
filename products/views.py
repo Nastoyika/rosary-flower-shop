@@ -132,7 +132,11 @@ class LoginUser(DataMixin, LoginView):
         return reverse_lazy('home')
     
     
-class AddItem(LoginRequiredMixin, DataMixin, CreateView):
+from django.contrib.auth.mixins import UserPassesTestMixin
+
+class AddItem(LoginRequiredMixin, UserPassesTestMixin, DataMixin, CreateView):
+    def test_func(self):
+        return self.request.user.is_staff
     form_class = AddProductForm
     template_name = 'products/addpage.html'
     login_url = reverse_lazy('home')
