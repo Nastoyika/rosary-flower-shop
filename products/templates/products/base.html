@@ -1,0 +1,77 @@
+{% load static %}
+{% load products_tags %}
+{% load spurl %}
+
+<!DOCTYPE HTML>
+<html lang="ru">
+<head>
+    <title>{{title}}</title>
+    <link type="text/css" href="{% static 'products/css/styles.css' %}" rel="stylesheet" />
+    <link type="text/css" href="{% static 'products/css/item.css' %}" rel="stylesheet" />
+    <link type="text/css" href="{% static 'products/css/forms.css' %}" rel="stylesheet" />
+    <meta charset="utf-8">
+    <link rel="shortcut icon" href="{% static 'products/images/flower.ico'%}" type="image/x-icon">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+
+<body class="body">
+    <header class="header">
+        {% block navmenu %}
+        <a href="{% url 'firstpage' %}" class="header__logo-link">
+            <img src="{% static 'products/images/flower.svg' %}" class="header__logo-link-img" alt="Rosary — на главную">
+        </a>
+        <ul class="header__navlist">
+            {% for m in menu %}
+                    <li class="header__navlist-item">
+                        <a href="{% url m.url_name %}" class="header__navlist-item-link">{{m.title}}</a>
+                    </li>
+            {% endfor %}
+            {% if request.user.is_authenticated %}
+                <li class="header__navlist-item last">{{user.username}} | <a href="{% url 'logout' %}"> Выйти </a></li>
+            {% else %}
+                <li class="header__navlist-item last">
+                    <a href="{% url 'register' %}" class="header__navlist-item-link">Регистрация</a> | <a href="{% url 'login' %}" class="header__navlist-item-link">Вход</a>
+                </li>
+            {% endif %}
+        </ul>
+        {% endblock navmenu %}
+    </header>
+    <main class="main container">
+        {% block content %}
+        {% endblock content %}
+        {% if page_obj.has_other_pages %}
+            <ul class="list-pages">
+                {% if page_obj.has_previous %}
+                    <li>
+                        <a href="{% spurl query=request.GET set_query='page={{ page_obj.previous_page_number }}' %}" class="page-num">&lt;</a>
+                    </li>
+                {% endif %}
+                {% for p in paginator.page_range %}
+                    {% if page_obj.number == p %}
+                        <li class="selected-paginate page-num">{{ p }}</li>
+                    {% elif p >= page_obj.number|add:-2 and p <= page_obj.number|add:2 %}
+                        <li>
+                            <a href="{% spurl query=request.GET set_query='page={{ p }}'%}" class="page-num">{{ p }}</a>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+                {% if page_obj.has_next %}
+                    <li>    
+                        <a href="{% spurl query=request.GET set_query='page={{ page_obj.next_page_number }}' %}" class="page-num">&gt;</a>
+                    </li>
+                {% endif %}
+            </ul> 
+        {% endif %}
+    </main>
+    <footer class="footer">
+        {% block footer %}
+        <div class="body__footer"><div><p class="footer-brand">Rosary ✿</p><p>Цветы для ваших особенных моментов.</p></div><div class="footer-contacts"><p class="eyebrow">Мы на связи</p>
+            <p><a href="tel:+79103867447">+7 910 386 74 47</a></p>
+            <p><a href="mailto:rosary_flowers@mail.ru">rosary_flowers@mail.ru</a></p>
+            <p>VK: vk/rosary_flowers/</p></div>
+        </div>
+        {% endblock footer %}
+    </footer>
+</body>
+</html>
+    

@@ -1,0 +1,23 @@
+<ul class="page__category-list">
+    {% if cat_selected == 0  %}
+        <p class="page__category-list-title selected">Категории</p>
+    {% else %}
+        <p class="page__category-list-title"><a href="{% url 'home' %}">Категории</a></p>
+    {% endif %}
+
+    {% if cat_shearch == 1 %}
+        <form method="get" action="{% url 'home' %}">
+            {% csrf_token %}
+            <div class="form__error">{{ form.non_field_errors }}</div>
+            <div class="grid-form"> 
+                {% for f in form %}
+                    <label class="form_label" for="{{ f.id_for_label}}">
+                        {{f.label}}: 
+                    </label>
+                    {{f}}
+                {% endfor %}
+                </div>
+            <button type="submit" class="btm_submit"> Найти </button>
+        </form>
+    {% endif %}
+</ul>
